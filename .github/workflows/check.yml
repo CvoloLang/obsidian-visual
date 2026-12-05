@@ -91,4 +91,8 @@ jobs:
           version=$(node -p "require('./dist/manifest.json').version")
           tag="${GITHUB_REF_NAME#release/}"
           test "$tag" = "v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName; then
+            echo "Release $tag already exists; leaving published assets unchanged."
+            exit 0
+          fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --prerelease dist/main.js dist/manifest.json dist/styles.css
