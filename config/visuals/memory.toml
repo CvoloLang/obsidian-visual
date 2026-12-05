@@ -1,0 +1,11 @@
+# Shared memory diagram styles
+[styles.value]
+fillOpacity = 0.12
+strokeWidth = 1.5
+radius = 5
+
+[styles.padding]
+fill = "#71717A20"
+stroke = "#71717A"
+dashed = true
+radius = 3
