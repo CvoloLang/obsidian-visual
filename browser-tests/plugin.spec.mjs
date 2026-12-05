@@ -246,3 +246,30 @@ test('CVIS renders offline, preserves the source and isolates compiler errors', 
   await expect(page.locator('#a [data-diagram-markdown]')).toHaveText('\x60\x60\x60diagram cvis\n' + source + '\n\x60\x60\x60');
   expect(requests).toEqual([]);
 });
+
+test('native CVIS suggestions use the local language server and replace the current prefix', async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const tick = String.fromCharCode(96).repeat(3);
+    let text = [tick + 'diagram cvis', 'diagram "Test" {', '  node { tit', '  }', '}', tick].join('\n');
+    const cursor = { line: 2, ch: 12 };
+    const editor = {
+      getValue: () => text,
+      getLine: line => text.split('\n')[line],
+      getCursor: () => cursor,
+      replaceRange: (replacement, from, to) => {
+        const lines = text.split('\n');
+        lines[from.line] = lines[from.line].slice(0, from.ch) + replacement + lines[to.line].slice(to.ch);
+        text = lines.join('\n');
+      }
+    };
+    const suggest = window.plugin.suggest;
+    const trigger = suggest.onTrigger(cursor, editor, null);
+    const items = await suggest.getSuggestions({ ...trigger, editor, file: null });
+    const title = items.find(item => item.item.label === 'title');
+    if (title) suggest.selectSuggestion(title);
+    suggest.dispose();
+    return { labels: items.map(item => item.item.label), text };
+  });
+  expect(result.labels).toContain('title');
+  expect(result.text).toContain('  node { title');
+});
