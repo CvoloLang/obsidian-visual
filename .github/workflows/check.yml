@@ -91,8 +91,21 @@ jobs:
           version=$(node -p "require('./dist/manifest.json').version")
           tag="${GITHUB_REF_NAME#release/}"
           test "$tag" = "v$version"
+          archive="cvolo-visuals-$version.zip"
+          mkdir -p package/cvolo-visuals
+          cp dist/main.js dist/manifest.json dist/styles.css package/cvolo-visuals/
+          (cd package && zip -q "../$archive" cvolo-visuals/main.js cvolo-visuals/manifest.json cvolo-visuals/styles.css)
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName; then
-            echo "Release $tag already exists; leaving published assets unchanged."
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx "$archive"; then
+              echo "Release archive already exists; leaving published assets unchanged."
+              exit 0
+            fi
+            # Package the published files, not a potentially different branch build.
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern main.js --pattern manifest.json --pattern styles.css --dir published
+            cp published/main.js published/manifest.json published/styles.css package/cvolo-visuals/
+            rm "$archive"
+            (cd package && zip -q "../$archive" cvolo-visuals/main.js cvolo-visuals/manifest.json cvolo-visuals/styles.css)
+            gh release upload "$tag" "$archive" --repo "$GITHUB_REPOSITORY"
             exit 0
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --prerelease dist/main.js dist/manifest.json dist/styles.css
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --prerelease dist/main.js dist/manifest.json dist/styles.css "$archive"
