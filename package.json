@@ -1,0 +1,25 @@
+{
+  "name": "cvolo-obsidian-visual",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build": "node build.mjs",
+    "test:browser": "playwright test --config playwright.config.mjs",
+    "check": "npm test && npm run build"
+  },
+  "dependencies": {
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-visuals-0.1.1.tgz",
+    "shiki": "4.5.0",
+    "smol-toml": "1.9.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "vite": "^7.3.6",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
