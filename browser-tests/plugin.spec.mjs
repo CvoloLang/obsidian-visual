@@ -21,9 +21,11 @@ test.beforeEach(async ({ page }) => {
         normalizePath: path => path,
         TFile,
         PluginSettingTab: class { constructor(app, plugin) { this.app = app; this.plugin = plugin; } },
+        EditorSuggest: class { constructor(app) { this.app = app; } close() {} },
         Plugin: class {
           async loadData() { return window.savedSettings; }
           addSettingTab(tab) { this.settingTab = tab; }
+          registerEditorSuggest(suggest) { this.suggest = suggest; }
           registerMarkdownCodeBlockProcessor(language, callback) { this.render = callback; }
           registerMarkdownPostProcessor(callback) { this.postprocess = callback; }
         },
