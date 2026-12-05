@@ -10,19 +10,21 @@ type Reply = { items: Item[] } | Item[] | null;
 class CompletionClient {
   private worker?: Worker;
   private ready?: Promise<unknown>;
+  private workerUrl?: string;
   private sequence = 0;
   private pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
 
   private start() {
-    const url = URL.createObjectURL(new Blob([languageSource], { type: 'text/javascript' }));
+    this.workerUrl = URL.createObjectURL(new Blob([languageSource], { type: 'text/javascript' }));
     try {
-      this.worker = new Worker(url, { type: 'module' });
-    } finally {
-      URL.revokeObjectURL(url);
+      this.worker = new Worker(this.workerUrl, { type: 'module' });
+    } catch (error) {
+      this.dispose();
+      throw error;
     }
     this.worker.onmessage = ({ data }) => {
       if (data.method === 'visuals/startupError') {
-        this.dispose();
+        this.dispose(new Error(data.params?.message ?? 'CVIS language server startup failed'));
         return;
       }
       const pending = this.pending.get(data.id);
@@ -32,9 +34,11 @@ class CompletionClient {
       if (data.error) pending.reject(new Error(data.error.message));
       else pending.resolve(data.result);
     };
-    this.worker.onerror = () => this.dispose();
+    this.worker.onerror = event => this.dispose(new Error(event.message || 'CVIS language worker failed'));
     this.ready = this.request('initialize', { processId: null, rootUri: null, capabilities: {} }).then(() => {
       this.notify('initialized', {});
+      if (this.workerUrl) URL.revokeObjectURL(this.workerUrl);
+      this.workerUrl = undefined;
     });
   }
 
@@ -67,13 +71,15 @@ class CompletionClient {
     }
   }
 
-  dispose() {
+  dispose(error = new Error('CVIS language server stopped')) {
     this.worker?.terminate();
+    if (this.workerUrl) URL.revokeObjectURL(this.workerUrl);
+    this.workerUrl = undefined;
     this.worker = undefined;
     this.ready = undefined;
     for (const pending of this.pending.values()) {
       clearTimeout(pending.timer);
-      pending.reject(new Error('CVIS language server stopped'));
+      pending.reject(error);
     }
     this.pending.clear();
   }
@@ -112,7 +118,8 @@ export class CvisSuggest extends EditorSuggest<Suggestion> {
           if (from.line !== cursor.line || to.line !== cursor.line || from.ch < 0 || to.ch < from.ch || to.ch > editor.getLine(cursor.line).length) return [];
           return [{ item, editor, source, from, to, cursor, text: item.textEdit?.newText ?? item.insertText ?? item.label }];
         });
-    } catch {
+    } catch (error) {
+      console.warn('Cvolo Visuals: completion failed', error);
       return [];
     }
   }
