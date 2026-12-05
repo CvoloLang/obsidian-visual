@@ -1,0 +1,43 @@
+# Cvolo Visuals for Obsidian
+
+Standalone Obsidian host for the Cvolo Visuals renderer. Targets Obsidian 1.15.1 and later. No server, remote resources, or author-provided JavaScript are required.
+
+## Installation
+
+Download main.js, manifest.json and styles.css from the releases in CvoloLang/obsidian-visual. Copy all three into your vault's .obsidian/plugins/cvolo-visuals/ directory, then enable Cvolo Visuals in Settings > Community plugins. Restart Obsidian if needed.
+
+Copy a diagram, diagram json or diagram toml fenced block from the Book into a note. The plugin recognizes JSON and TOML content and uses the same validated SVG renderer and interactive runtime. The Book's bundled style libraries are included at build time.
+
+## Settings and custom styles
+
+Open Settings > Cvolo Visuals. Choose the initial diagram size (Automatic, Fit to width or Original size), toggle offline highlighting and the Live Preview edit button, or enter a visible vault-relative style library folder such as `Visuals/Styles`. Reopen a note to apply changed settings or edited libraries.
+
+For example, create `Visuals/Styles/custom.toml`:
+
+```toml
+[styles.cell]
+fill = "#123456"
+```
+
+Use `styleLibrary = "custom"` in a TOML diagram (or `"styleLibrary": "custom"` in JSON), and `styleRef = "cell"` on the desired element. A custom file overrides the bundled library of the same filename; extensionless names prefer TOML before JSON. An empty folder setting disables custom lookups. The plugin reads only requested files through the Vault API; it rejects traversal, oversized files and invalid style data, and never writes to the vault.
+
+## Development
+
+From the repository root, using Node.js 22.12 or later:
+
+```sh
+npm install
+npm test
+npm run build
+```
+
+The three installable files are generated in dist/. To smoke-test the built bundle with a browser-based mock of the Obsidian API:
+
+```sh
+npx playwright install chromium
+npm run test:browser
+```
+
+## Scope of 0.5.0
+
+Reading View and Live Preview diagrams share a runtime within their respective pane. Live Preview uses Obsidian's native code block processor; use Edit Markdown to move the editor cursor into the authored fence. Ambiguous or stale matches are refused instead of editing the wrong block. Compatible `shared` controls synchronize across rendered diagrams, and code fences with `visual-id` can be linked to diagram inspection. Ambiguous code matches are left unchanged. Separate preview panes have independent state. Embedded literal code and linked source blocks use offline Shiki highlighting with the Book's grammar files and light/dark themes. Unsupported or failed tokenization falls back to plain text. The engine is initialized lazily and disposed on plugin unload. Live Preview behavior has browser-mock tests, but real Obsidian, nested embeds, pop-out windows, mobile and Obsidian 1.16 early access require manual verification; state is not persisted when a pane is recreated. The plugin is not submitted to the Community Plugins directory.

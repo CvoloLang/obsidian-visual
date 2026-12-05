@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prepareDiagram, prepareVaultDiagram, resolveFormat } from '../src/prepare.ts';
+
+test('Book JSON and TOML fences resolve to the same canonical document', () => {
+  assert.equal(resolveFormat('{"title":"Memory"}', '```diagram json'), 'json');
+  assert.equal(resolveFormat('title = "Memory"', '```diagram toml'), 'toml');
+  assert.equal(resolveFormat('title = "Memory"'), 'toml');
+  assert.deepEqual(JSON.parse(prepareDiagram('title = "Memory"', 'toml', {})),
+    JSON.parse(prepareDiagram('{"title":"Memory"}', 'json', {})));
+});
+
+test('bundled style libraries merge with local styles and prefer TOML', () => {
+  const source = '{"styleLibrary":"memory","styles":{"cell":{"stroke":"#123456"}}}';
+  const libraries = { 'memory.toml': '[styles.cell]\nfill = "#abcdef"\n',
+    'memory.json': '{"styles":{"cell":{"fill":"#000000"}}}' };
+  assert.deepEqual(JSON.parse(prepareDiagram(source, 'json', libraries)),
+    { styles: { cell: { fill: '#abcdef', stroke: '#123456' } } });
+});
+
+test('untrusted library names and documents are rejected', () => {
+  assert.throws(() => prepareDiagram('{"styleLibrary":"../memory"}', 'json', {}), /invalid style name/);
+  assert.throws(() => prepareDiagram('{"styleLibrary":"missing"}', 'json', {}), /missing style library/);
+  assert.throws(() => prepareDiagram('{"__proto__":{}}', 'json', {}), /reserved property/);
+  assert.throws(() => prepareDiagram('{"styleLibrary":"bad"}', 'json', {'bad.json':'{"styles":{},"script":"x"}'}), /requires a styles table/);
+});
+
+test('custom libraries override same-name bundled files, with TOML priority', async () => {
+  const source = '{"styleLibrary":"memory"}';
+  const bundled = { 'memory.toml': '[styles.cell]\nfill = "#000000"' };
+  const reads = [];
+  const result = await prepareVaultDiagram(source, 'json', bundled, async key => {
+    reads.push(key);
+    return '[styles.cell]\nfill = "#abcdef"';
+  });
+  assert.equal(JSON.parse(result).styles.cell.fill, '#abcdef');
+  assert.deepEqual(reads, ['memory.toml']);
+});
+
+test('no file lookup for diagrams without libraries or invalid references', async () => {
+  const unexpected = async () => assert.fail('Unexpected file lookup');
+  assert.equal(await prepareVaultDiagram('{"title":"Memory"}', 'json', {}, unexpected), '{"title":"Memory"}');
+  await assert.rejects(prepareVaultDiagram('{"styleLibrary":"../memory"}', 'json', {}, unexpected), /invalid style name/);
+});
+
+test('custom invalid data is reported instead of silently falling back', async () => {
+  await assert.rejects(prepareVaultDiagram('{"styleLibrary":"memory"}', 'json',
+    { 'memory.toml': '[styles.cell]\nfill = "#000000"' }, async () => 'script = "bad"'), /requires a styles table/);
+});
