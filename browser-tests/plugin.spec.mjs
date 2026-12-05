@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 const dist = name => fileURLToPath(new URL('../dist/' + name, import.meta.url));
 
 test.beforeEach(async ({ page }) => {
+  await page.route('https://obsidian.test/', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
+  await page.goto('https://obsidian.test/');
   await page.setContent('<main class="markdown-preview-view" id="one"><div id="a"></div><div id="b"></div><pre id="code"><code>val n = 2;\n</code></pre></main><main class="markdown-preview-view" id="two"><div id="c"></div></main>');
   await page.addStyleTag({ path: dist('styles.css') });
   await page.evaluate(() => {
@@ -248,6 +250,9 @@ test('CVIS renders offline, preserves the source and isolates compiler errors', 
 });
 
 test('native CVIS suggestions use the local language server and replace the current prefix', async ({ page }) => {
+  const errors = [];
+  page.on('console', message => { if (message.type() === 'warning' || message.type() === 'error') errors.push(message.text()); });
+  page.on('pageerror', error => errors.push(error.message));
   const result = await page.evaluate(async () => {
     const tick = String.fromCharCode(96).repeat(3);
     let text = [tick + 'diagram cvis', 'diagram "Test" {', '  node { tit', '  }', '}', tick].join('\n');
@@ -270,6 +275,6 @@ test('native CVIS suggestions use the local language server and replace the curr
     suggest.dispose();
     return { labels: items.map(item => item.item.label), text };
   });
-  expect(result.labels).toContain('title');
+  expect(result.labels, errors.join('\n')).toContain('title');
   expect(result.text).toContain('  node { title');
 });
