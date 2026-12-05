@@ -9,6 +9,7 @@ import { prepareVaultDiagram, resolveFormat } from './prepare.ts';
 import { readVaultLibrary } from './vault-styles.ts';
 import { defaultSettings, readSettings, type VisualSettings } from './settings.ts';
 import { VisualSettingsTab } from './settings-tab.ts';
+import { CvisSuggest } from './cvis-suggest.ts';
 
 const modules = import.meta.glob<string>('../config/visuals/*.{toml,json}', {
   eager: true, query: '?raw', import: 'default'
@@ -123,11 +124,14 @@ class LinkedCodeChild extends MarkdownRenderChild {
 export default class CvoloVisualsPlugin extends Plugin {
   private readonly runtimes = new NoteRuntimes();
   private highlighter = new OfflineHighlighter();
+  private cvisSuggest?: CvisSuggest;
   settings: VisualSettings = { ...defaultSettings };
 
   async onload() {
     this.settings = readSettings(await this.loadData());
     this.addSettingTab(new VisualSettingsTab(this.app, this));
+    this.cvisSuggest = new CvisSuggest(this.app);
+    this.registerEditorSuggest(this.cvisSuggest);
     this.highlighter = new OfflineHighlighter();
     const render = (source: string, el: HTMLElement, context: MarkdownPostProcessorContext) => {
       const section = context.getSectionInfo(el);
@@ -154,6 +158,7 @@ export default class CvoloVisualsPlugin extends Plugin {
   }
 
   onunload() {
+    this.cvisSuggest?.dispose();
     this.runtimes.dispose();
     this.highlighter.dispose();
   }
