@@ -3,6 +3,7 @@ import { OfflineHighlighter } from './highlighter.ts';
 import { prepareCodeHighlights, renderDiagramFigure } from '@cvolo/visuals';
 import { NoteRuntimes } from './runtime.ts';
 import { findLinkedCode, renderLinkedLines, applyLinkedHighlights } from './linked-code.ts';
+import type { DiagramFormat } from './diagram-formats.ts';
 import { editDiagram } from './source-edit.ts';
 import { prepareVaultDiagram, resolveFormat } from './prepare.ts';
 import { readVaultLibrary } from './vault-styles.ts';
@@ -64,7 +65,7 @@ class DiagramChild extends MarkdownRenderChild {
     }
   }
 
-  private addEditButton(format: 'json' | 'toml', locale: 'ru' | 'en') {
+  private addEditButton(format: DiagramFormat, locale: 'ru' | 'en') {
     // Keep the host's built-in source editing behavior. This shortcut is
     // useful when an interactive widget itself captures pointer events.
     const button = this.containerEl.ownerDocument.createElement('button');

@@ -1,20 +1,22 @@
+import { compileVisuals } from '@cvolo/cvis';
 import { parse } from 'smol-toml';
 
-export type DiagramFormat = 'json' | 'toml';
+export type DiagramFormat = 'json' | 'toml' | 'cvis';
 
 /** Select a format explicitly. The original diagram fence is JSON by default. */
 export function diagramFenceFormat(info: string): DiagramFormat | undefined {
   const parts = info.trim().split(/\s+/);
   if (parts[0].toLowerCase() !== 'diagram') return undefined;
   if (parts.length === 1) return 'json';
-  const match = /^(?:format=)?(json|toml)$/i.exec(parts[1]);
-  if (parts.length !== 2 || !match) throw new Error('Diagram: expected diagram, diagram json or diagram toml');
+  const match = /^(?:format=)?(json|toml|cvis)$/i.exec(parts[1]);
+  if (parts.length !== 2 || !match) throw new Error('Diagram: expected diagram, diagram json, diagram toml or diagram cvis');
   return match[1].toLowerCase() as DiagramFormat;
 }
 
 export function diagramFileFormat(filename: string): DiagramFormat | undefined {
   if (/\.json$/i.test(filename)) return 'json';
   if (/\.toml$/i.test(filename)) return 'toml';
+  if (/\.cvis$/i.test(filename)) return 'cvis';
   return undefined;
 }
 
@@ -44,7 +46,7 @@ export function parseDiagramDocument(source: string, format: DiagramFormat = 'js
   if (source.length > 64000) throw new Error('Diagram: source exceeds 64,000 characters');
   const document: unknown = format === 'toml'
     ? parse(source, { integersAsBigInt: 'asNeeded', unsafeKeyBehaviour: 'throw', maxDepth: 40 })
-    : JSON.parse(source);
+    : format === 'cvis' ? compileVisuals(source) : JSON.parse(source);
   if (!document || typeof document !== 'object' || Array.isArray(document)) throw new Error('Diagram: expected a document object');
   assertPortable(document, 'root', 0, { remaining: 16000 });
   return document as Record<string, unknown>;

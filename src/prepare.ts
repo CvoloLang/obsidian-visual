@@ -5,14 +5,14 @@ export type StyleLibraries = Record<string, string>;
 
 /** Prefer the authored fence format; Live Preview may not expose section metadata. */
 export function resolveFormat(source: string, openingLine?: string): DiagramFormat {
+  const inferred = source.trimStart().startsWith('{') ? 'json' : /^(?:\s|\/\/[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*diagram\s+"/.test(source) ? 'cvis' : 'toml';
   const info = openingLine?.match(/^[\s>]*(?:`{3,}|~{3,})\s*(.*?)\s*$/)?.[1];
   if (info && /^diagram(?:\s|$)/i.test(info)) {
     if (info.trim().toLowerCase() !== 'diagram') return diagramFenceFormat(info)!;
-    if (source.trimStart().startsWith('{')) return 'json';
     // Some Obsidian views omit the fence arguments from section information.
-    return 'toml';
+    return inferred;
   }
-  return source.trimStart().startsWith('{') ? 'json' : 'toml';
+  return inferred;
 }
 
 /** Validate the name before any host file lookup. Extensionless references

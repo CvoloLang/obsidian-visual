@@ -10,7 +10,8 @@
     "check": "npm test && npm run build"
   },
   "dependencies": {
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.1.1/cvolo-visuals-0.1.1.tgz",
+    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-cvis-0.2.1.tgz",
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-visuals-0.2.1.tgz",
     "shiki": "4.5.0",
     "smol-toml": "1.9.1"
   },

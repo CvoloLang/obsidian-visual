@@ -47,3 +47,16 @@ test('custom invalid data is reported instead of silently falling back', async (
   await assert.rejects(prepareVaultDiagram('{"styleLibrary":"memory"}', 'json',
     { 'memory.toml': '[styles.cell]\nfill = "#000000"' }, async () => 'script = "bad"'), /requires a styles table/);
 });
+
+test('CVIS fences compile to interactive runtime JSON with or without section metadata', async () => {
+  const source = 'diagram "Counter" { slider count = 1 in 0..5; metric { code = formatNumber(count); } }';
+  assert.equal(resolveFormat(source, '\x60\x60\x60diagram cvis'), 'cvis');
+  assert.equal(resolveFormat(source, '\x60\x60\x60diagram'), 'cvis');
+  assert.equal(resolveFormat('// comment\n' + source), 'cvis');
+  assert.equal(resolveFormat(source), 'cvis');
+  assert.equal(resolveFormat(source, '\x60\x60\x60diagram toml'), 'toml');
+  const prepared = await prepareVaultDiagram(source, 'cvis', {}, async () => assert.fail('Unexpected vault lookup'));
+  const { materializeDiagram } = await import('@cvolo/visuals');
+  assert.equal(JSON.parse(materializeDiagram(prepared,{count:4})).body.code,'4');
+  assert.throws(() => prepareDiagram('diagram "Invalid" { node { title = missing; } }','cvis',{}), /Unknown variable missing/);
+});

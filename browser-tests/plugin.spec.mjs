@@ -225,3 +225,22 @@ test('custom library is read only from the selected folder and unsafe names are 
   await expect(page.locator('#b [role="alert"]')).toContainText('invalid style name');
   expect(await page.evaluate(() => window.libraryReads)).toEqual(['Visuals/Styles/custom.toml']);
 });
+
+test('CVIS renders offline, preserves the source and isolates compiler errors', async ({ page }) => {
+  const requests = [];
+  await page.route('**/*', route => { requests.push(route.request().url()); return route.abort(); });
+  const source = 'diagram "Counter" { slider count = 1 in 0..5; action next "Next" when count < 5 { count += 1; } metric { code = formatNumber(count); } }';
+  await page.evaluate(source => {
+    window.renderBlock('a',source,'\x60\x60\x60diagram cvis');
+    window.renderBlock('b','diagram "Broken" { node { title = missing; } }','\x60\x60\x60diagram cvis');
+    window.renderBlock('c',source);
+  },source);
+  await expect(page.locator('#a svg[role="group"]')).toBeVisible();
+  await expect(page.locator('#b [role="alert"]')).toContainText('Unknown variable missing');
+  await expect(page.locator('#c svg[role="group"]')).toBeVisible();
+  await page.locator('#a [data-diagram-action="next"]').click();
+  await expect(page.locator('#a [data-diagram-control="count"]')).toHaveValue('2');
+  await expect(page.locator('#c [data-diagram-control="count"]')).toHaveValue('1');
+  await expect(page.locator('#a [data-diagram-markdown]')).toHaveText('\x60\x60\x60diagram cvis\n' + source + '\n\x60\x60\x60');
+  expect(requests).toEqual([]);
+});

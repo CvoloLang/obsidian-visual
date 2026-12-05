@@ -2,7 +2,7 @@ name: Obsidian plugin
 
 on:
   push:
-    branches: [main, 'release/v*']
+    branches: [main, feature/cvis-integration, 'release/v*']
     tags: ['v*']
   workflow_dispatch:
 

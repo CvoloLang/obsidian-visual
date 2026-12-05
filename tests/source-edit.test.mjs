@@ -26,3 +26,11 @@ test('leading blank lines invalidate duplicate-block section hints', () => {
   assert.equal(findDiagramLine('\n' + duplicate, source, 'json',
     { text: duplicate, lineStart: 0, lineEnd: 2 }), undefined);
 });
+
+test('CVIS source editing locates the original fence', () => {
+  const source = 'diagram "Counter" { node "Value"; }';
+  const fence = '\x60\x60\x60';
+  const note = ['Heading', '', fence + 'diagram cvis', source, fence].join('\n');
+  assert.equal(findDiagramLine(note, source, 'cvis'),2);
+  assert.equal(findDiagramLine(note, source, 'json'),undefined);
+});
