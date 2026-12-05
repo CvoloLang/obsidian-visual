@@ -205,7 +205,7 @@ test('settings select display mode and disable highlighting for new blocks', asy
     window.renderBlock('a', JSON.stringify({ body: { kind: 'code', language: 'cvolo', code: 'val n = 2;' } }));
   });
   await expect(page.locator('#a figure')).toHaveAttribute('data-diagram-size-mode', 'native');
-  await expect(page.locator('#a svg')).toBeVisible();
+  await expect(page.locator('#a .book-diagram-scroll > svg')).toBeVisible();
   await expect(page.locator('#a .book-code-token')).toHaveCount(0);
   await expect(page.locator('#a .cvolo-visuals-edit')).toHaveCount(0);
   expect(await page.evaluate(() => window.plugin.settingTab.getSettingDefinitions().map(def => def.control.key)))
