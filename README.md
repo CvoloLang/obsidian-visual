@@ -4,7 +4,7 @@ Standalone Obsidian host for the Cvolo Visuals renderer. Targets Obsidian 1.15.1
 
 ## Installation
 
-Download `main.js`, `manifest.json` and `styles.css` from [release v0.6.0](https://github.com/CvoloLang/obsidian-visual/releases/tag/v0.6.0). Copy all three into your vault's .obsidian/plugins/cvolo-visuals/ directory, then enable Cvolo Visuals in Settings > Community plugins. Restart Obsidian if needed.
+Download `main.js`, `manifest.json` and `styles.css` from [release v0.7.0](https://github.com/CvoloLang/obsidian-visual/releases/tag/v0.7.0). Copy all three into your vault's .obsidian/plugins/cvolo-visuals/ directory, then enable Cvolo Visuals in Settings > Community plugins. Restart Obsidian if needed.
 
 Copy a diagram, diagram json, diagram toml or diagram cvis fenced block from the Book into a note. The plugin recognizes JSON, TOML and CVIS content and uses the same validated SVG renderer and interactive runtime. The Book's bundled style libraries are included at build time.
 
