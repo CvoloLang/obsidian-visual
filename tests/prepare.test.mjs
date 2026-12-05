@@ -60,3 +60,11 @@ test('CVIS fences compile to interactive runtime JSON with or without section me
   assert.equal(JSON.parse(materializeDiagram(prepared,{count:4})).body.code,'4');
   assert.throws(() => prepareDiagram('diagram "Invalid" { node { title = missing; } }','cvis',{}), /Unknown variable missing/);
 });
+
+test('portable fence aliases preserve explicit format selection', () => {
+  const source = 'diagram "Counter" { metric { title = "Value"; } }';
+  assert.equal(resolveFormat(source, '~~~diagram format=CVIS'), 'cvis');
+  assert.equal(resolveFormat(source, '> ```diagram format=json'), 'json');
+  assert.equal(resolveFormat(source, '```diagram format=toml'), 'toml');
+  assert.throws(() => resolveFormat(source, '```diagram yaml'), /expected diagram/);
+});
