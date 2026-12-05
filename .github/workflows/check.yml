@@ -2,7 +2,7 @@ name: Obsidian plugin
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/v*']
     tags: ['v*']
   workflow_dispatch:
 
@@ -43,8 +43,38 @@ jobs:
           path: package-lock.json
           if-no-files-found: error
 
+  lockfile:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Detect missing lockfile
+        id: missing
+        run: |
+          if test ! -f package-lock.json; then
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.missing.outputs.needed == 'true'
+        with:
+          name: npm-lockfile
+      - name: Commit verified lockfile
+        if: steps.missing.outputs.needed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          git commit -m 'chore: lock verified plugin dependencies'
+          git push origin HEAD:main
+
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -59,5 +89,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(node -p "require('./dist/manifest.json').version")
-          test "$GITHUB_REF_NAME" = "v$version"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --prerelease dist/main.js dist/manifest.json dist/styles.css
+          tag="${GITHUB_REF_NAME#release/}"
+          test "$tag" = "v$version"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --prerelease dist/main.js dist/manifest.json dist/styles.css
