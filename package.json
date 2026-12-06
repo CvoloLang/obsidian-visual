@@ -10,17 +10,20 @@
     "check": "npm test && npm run build"
   },
   "dependencies": {
-    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-cvis-0.2.1.tgz",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.1/cvolo-visuals-0.2.1.tgz",
+    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz",
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz",
     "shiki": "4.5.0",
     "smol-toml": "1.9.1"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
-    "vite": "^7.3.6",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6"
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "overrides": {
+    "lodash-es": "4.18.1"
   }
 }
