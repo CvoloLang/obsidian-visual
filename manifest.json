@@ -1,7 +1,7 @@
 {
   "id": "cvolo-visuals",
   "name": "Cvolo Visuals",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "minAppVersion": "1.15.1",
   "description": "Render interactive technical diagrams from Cvolo Visuals in Markdown notes.",
   "author": "CvoloLang",

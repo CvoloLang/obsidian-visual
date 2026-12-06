@@ -2,7 +2,7 @@ name: Obsidian plugin
 
 on:
   push:
-    branches: [main, feature/cvis-integration, feature/cvis-completion, fix/dependency-audit, 'release/v*']
+    branches: [main, feature/cvis-integration, feature/cvis-completion, 'release/v*']
     tags: ['v*']
   workflow_dispatch:
 
@@ -17,14 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate updated renderer and compiler
-        if: github.ref == 'refs/heads/fix/dependency-audit'
-        run: |
-          npm pkg set 'dependencies.@cvolo/cvis=https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz' 'dependencies.@cvolo/visuals=https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz' 'overrides.lodash-es=4.18.1'
-          npm install --ignore-scripts --no-audit --no-fund
-          npm update vite --ignore-scripts --no-audit --no-fund
-          npm audit --json > audit.json || test -s audit.json
-          node -e 'const a=require("./audit.json"); console.log(JSON.stringify({metadata:a.metadata,vulnerabilities:a.vulnerabilities},null,2))'
       - name: Install dependencies
         run: |
           if test -f package-lock.json; then
@@ -48,30 +40,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: npm-lockfile
-          path: |
-            package.json
-            package-lock.json
+          path: package-lock.json
           if-no-files-found: error
-
-  updated-dependencies:
-    if: github.ref == 'refs/heads/fix/dependency-audit'
-    needs: check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: npm-lockfile
-      - name: Commit verified dependencies
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add package.json package-lock.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'chore: update Visuals and CVIS to 0.2.2'
-          git push origin HEAD:fix/dependency-audit
 
   lockfile:
     if: github.ref == 'refs/heads/main'
