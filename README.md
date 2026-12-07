@@ -4,7 +4,7 @@ Standalone Obsidian host for the Cvolo Visuals renderer. Targets Obsidian 1.15.1
 
 ## Installation
 
-Download `main.js`, `manifest.json` and `styles.css` from [release v0.7.0](https://github.com/CvoloLang/obsidian-visual/releases/tag/v0.7.0). Copy all three into your vault's .obsidian/plugins/cvolo-visuals/ directory, then enable Cvolo Visuals in Settings > Community plugins. Restart Obsidian if needed.
+Download `main.js`, `manifest.json` and `styles.css` from [release v0.7.2](https://github.com/CvoloLang/obsidian-visual/releases/tag/v0.7.2). Copy all three into your vault's .obsidian/plugins/cvolo-visuals/ directory, then enable Cvolo Visuals in Settings > Community plugins. Restart Obsidian if needed.
 
 Copy a diagram, diagram json, diagram toml or diagram cvis fenced block from the Book into a note. The plugin recognizes JSON, TOML and CVIS content and uses the same validated SVG renderer and interactive runtime. The Book's bundled style libraries are included at build time.
 
@@ -48,6 +48,8 @@ fill = "#123456"
 ```
 
 Use `styleLibrary = "custom"` in a TOML diagram (or `"styleLibrary": "custom"` in JSON), and `styleRef = "cell"` on the desired element. A custom file overrides the bundled library of the same filename; extensionless names prefer TOML before JSON. An empty folder setting disables custom lookups. The plugin reads only requested files through the Vault API; it rejects traversal, oversized files and invalid style data, and never writes to the vault.
+
+Version 0.7.2 uses Visuals and CVIS 0.2.3, matching Book Engine 0.1.1.
 
 ## Development
 

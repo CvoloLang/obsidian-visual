@@ -1,6 +1,6 @@
 {
   "name": "cvolo-obsidian-visual",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,8 @@
     "check": "npm test && npm run build"
   },
   "dependencies": {
-    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-cvis-0.2.2.tgz",
-    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.2/cvolo-visuals-0.2.2.tgz",
+    "@cvolo/cvis": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.3/cvolo-cvis-0.2.3.tgz",
+    "@cvolo/visuals": "https://github.com/CvoloLang/Visuals/releases/download/v0.2.3/cvolo-visuals-0.2.3.tgz",
     "shiki": "4.5.0",
     "smol-toml": "1.9.1"
   },
