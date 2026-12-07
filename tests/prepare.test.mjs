@@ -68,3 +68,32 @@ test('portable fence aliases preserve explicit format selection', () => {
   assert.equal(resolveFormat(source, '```diagram format=toml'), 'toml');
   assert.throws(() => resolveFormat(source, '```diagram yaml'), /expected diagram/);
 });
+
+test('CVIS 0.3.0 compiles shared controls, explicit steps and dynamic edges', async () => {
+  const source = `diagram "Shared connection"
+{
+    control count "Count": number
+    {
+        min = 0;
+        max = 10;
+        step = 0.5;
+        default = 2;
+    }
+
+    shared = { scope = "test-counter"; controls = ["count"]; };
+    edges = count > 0 ? [{ from = "first"; to = "second"; arrow = false; }] : [];
+
+    row
+    {
+        node first { title = "First"; }
+        node second { title = formatNumber(count); }
+    }
+}`;
+  const prepared = prepareDiagram(source, 'cvis', {});
+  const document = JSON.parse(prepared);
+  assert.equal(document.controls[0].step, 0.5);
+  assert.deepEqual(document.shared, { scope: 'test-counter', controls: ['count'] });
+  const { materializeDiagram } = await import('@cvolo/visuals');
+  assert.equal(JSON.parse(materializeDiagram(prepared, { count: 2.5 })).edges[0].arrow, false);
+  assert.equal(JSON.parse(materializeDiagram(prepared, { count: 0 })).edges.length, 0);
+});

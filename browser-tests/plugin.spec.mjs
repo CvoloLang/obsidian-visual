@@ -278,3 +278,28 @@ test('native CVIS suggestions use the local language server and replace the curr
   expect(result.labels, errors.join('\n')).toContain('title');
   expect(result.text).toContain('  node { title');
 });
+
+test('CVIS shared numeric controls preserve fractional steps across blocks', async ({ page }) => {
+  const source = `diagram "Shared counter"
+{
+    control count "Count": number
+    {
+        min = 0;
+        max = 10;
+        step = 0.5;
+        default = 2;
+    }
+
+    shared = { scope = "fractional-counter"; controls = ["count"]; };
+    metric { code = formatNumber(count); }
+}`;
+  await page.evaluate(source => {
+    for (const id of ['a', 'b', 'c']) window.renderBlock(id, source, '\x60\x60\x60diagram cvis');
+  }, source);
+  await expect(page.locator('#a svg[role="group"]')).toBeVisible();
+  await expect(page.locator('#b [data-diagram-control="count"]')).toHaveValue('2');
+  await page.locator('#a [data-diagram-number-step="1"]').click();
+  await expect(page.locator('#a [data-diagram-control="count"]')).toHaveValue('2.5');
+  await expect(page.locator('#b [data-diagram-control="count"]')).toHaveValue('2.5');
+  await expect(page.locator('#c [data-diagram-control="count"]')).toHaveValue('2');
+});
